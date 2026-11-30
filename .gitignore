@@ -101,5 +101,5 @@ captures/
 .cxx/
 
 # Cloudflare local secrets and state
-cloudflare-worker/.dev.vars
-cloudflare-worker/.wrangler/
+integrations/agency-ai-team/cloudflare-worker/.dev.vars
+integrations/agency-ai-team/cloudflare-worker/.wrangler/
