@@ -4,31 +4,23 @@ Cloudflare Worker backend for the Android app. This source is not deployed autom
 
 ## Configure and deploy
 
-1. Create a Cloudflare account and install Wrangler.
-2. From this folder, authenticate:
+### Option A — GitHub Actions from your phone (recommended)
 
-```bash
-wrangler login
-```
+1. In Cloudflare, create an API token with permission to deploy Workers, and copy your Cloudflare Account ID.
+2. In your GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+3. Add these two secrets:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+4. Open **Actions → Deploy Agency AI Worker → Run workflow**. This workflow is manual-only; pushes and pull requests do not deploy anything.
+5. After the first deployment, open Cloudflare **Workers & Pages → agency-ai-team-api → Settings → Variables and Secrets** and add these as encrypted secrets:
+   - `GEMINI_API_KEY`: key from Google AI Studio with access to Gemini 2.5 Flash.
+   - `APP_ACCESS_TOKEN`: a long random value. Do not reuse your GitHub token or Google API key.
+6. Check `https://YOUR-WORKER.workers.dev/health`. It reports whether the required secrets are configured.
+7. In the Android app, open Settings, enter the Worker URL and the exact same App Access Token, then save and test.
 
-3. Add secrets locally through Wrangler. Never commit them:
+### Option B — Wrangler CLI
 
-```bash
-wrangler secret put GEMINI_API_KEY
-wrangler secret put APP_ACCESS_TOKEN
-```
-
-- `GEMINI_API_KEY`: key from Google AI Studio with access to Gemini 2.5 Flash.
-- `APP_ACCESS_TOKEN`: generate a long random value and enter the exact same value in the Android app's Settings. Do not reuse your GitHub token or Google API key.
-
-4. Deploy only when you are ready:
-
-```bash
-wrangler deploy
-```
-
-5. Check `https://YOUR-WORKER.workers.dev/health`. It reports whether required secrets are configured.
-6. In the Android app, open Settings, enter the Worker URL and App Access Token, then save and test.
+From this folder, authenticate with `wrangler login`, add `GEMINI_API_KEY` and `APP_ACCESS_TOKEN` using `wrangler secret put`, then run `wrangler deploy`. Never commit secrets.
 
 ## API
 - `GET /health`: public health/configuration status; does not expose secret values.
