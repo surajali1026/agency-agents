@@ -79,7 +79,7 @@ object GitHubApi {
         val path = proposal.path.split("/").joinToString("/") { encode(it) }
         val contentsPath = "/repos/$repo/contents/$path"
         val existingSha = try {
-            request(token, "GET", "$contentsPath?ref=${encode(base)}").optString("sha").ifBlank { null }
+            request(token, "GET", "$contentsPath?ref=${encode(base)}").optString("sha").takeIf { it.isNotBlank() }
         } catch (error: GitHubHttpException) {
             if (error.code == 404) null else throw error
         }
