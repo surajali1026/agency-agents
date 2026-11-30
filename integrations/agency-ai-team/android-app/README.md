@@ -31,7 +31,7 @@ APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 Credentials are encrypted locally with an Android Keystore AES-GCM key. This is suitable for a personal prototype, not a public multi-user release: a static Worker bearer token embedded in a mobile client can be extracted by a determined attacker. A production release should replace it with per-user authentication and short-lived tokens.
 
 ## Current limitations
-- Specialist selection currently changes the system prompt; it is not yet a parallel autonomous multi-agent runtime.
+- Specialist selection loads the matching Agency agent playbook from the repository's public main branch; it is not yet a parallel autonomous multi-agent runtime.
 - The AI can propose complete file content, but it cannot inspect repository source automatically yet. Review the full proposal before approving.
 - Approval creates a branch and pull request only. Review and merge the PR manually.
 - Cloudflare Worker deployment and secret setup are manual; no cloud service is deployed by this repository commit.
