@@ -87,3 +87,19 @@ integrations/vibe/prompts/
 integrations/zcode/agents/
 integrations/dsh/agency-*/
 graphify-out/
+
+# Android / Gradle
+.gradle/
+local.properties
+**/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Cloudflare local secrets and state
+integrations/agency-ai-team/cloudflare-worker/.dev.vars
+integrations/agency-ai-team/cloudflare-worker/.wrangler/
