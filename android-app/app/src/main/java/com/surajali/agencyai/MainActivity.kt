@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -16,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -488,6 +491,8 @@ private fun ApprovalScreen(
     onReject: (ActionProposal) -> Unit,
     onApprove: (ActionProposal) -> Unit
 ) {
+    var reviewing by remember { mutableStateOf<ActionProposal?>(null) }
+    var reviewedIds by remember { mutableStateOf(setOf<String>()) }
     Column(Modifier.fillMaxSize()) {
         SectionTitle("Approval Center", "প্রতিটি GitHub file change-এর আগে তোমার সিদ্ধান্ত লাগবে।")
         Surface(color = Color(0xFF1B352E), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
@@ -519,18 +524,38 @@ private fun ApprovalScreen(
                                 Text(action.status, color = statusColor, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                             Text(action.commitMessage, color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
-                            Text(action.content.take(420), color = Color(0xFFD3D9E8), fontSize = 9.sp, lineHeight = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                            Text(
+                                if (reviewedIds.contains(action.id)) "Full proposal reviewed" else "Full code দেখতে এবং approve করার আগে review করো।",
+                                color = if (reviewedIds.contains(action.id)) Green else Muted,
+                                fontSize = 9.sp,
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
                             if (action.result.isNotBlank()) {
                                 Text(action.result, color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp))
                             }
                             if (action.status == "PENDING") {
-                                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = { onApprove(action) }, modifier = Modifier.weight(1f)) {
+                                OutlinedButton(
+                                    onClick = { reviewing = action },
+                                    modifier = Modifier.fillMaxWidth().padding(top = 9.dp)
+                                ) {
+                                    Icon(Icons.Default.Visibility, null)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Review full file content")
+                                }
+                                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        onClick = { onApprove(action) },
+                                        enabled = reviewedIds.contains(action.id),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
                                         Icon(Icons.Default.Check, null); Spacer(Modifier.width(4.dp)); Text("Approve & PR")
                                     }
                                     OutlinedButton(onClick = { onReject(action) }, modifier = Modifier.weight(1f)) {
                                         Icon(Icons.Default.Close, null); Spacer(Modifier.width(4.dp)); Text("Reject")
                                     }
+                                }
+                                if (!reviewedIds.contains(action.id)) {
+                                    Text("সম্পূর্ণ content না দেখে Approve করা যাবে না।", color = Muted, fontSize = 9.sp, modifier = Modifier.padding(top = 5.dp))
                                 }
                             }
                         }
@@ -538,5 +563,34 @@ private fun ApprovalScreen(
                 }
             }
         }
+    }
+    reviewing?.let { proposal ->
+        AlertDialog(
+            onDismissRequest = { reviewing = null },
+            title = { Text("Review: ${proposal.path}", fontSize = 14.sp) },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState())
+                ) {
+                    Text(proposal.commitMessage, color = Muted, fontSize = 11.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        proposal.content,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        lineHeight = 14.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    reviewedIds = reviewedIds + proposal.id
+                    reviewing = null
+                }) { Text("I reviewed full content") }
+            },
+            dismissButton = {
+                TextButton(onClick = { reviewing = null }) { Text("Close") }
+            }
+        )
     }
 }
