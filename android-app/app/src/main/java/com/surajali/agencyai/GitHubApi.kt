@@ -60,10 +60,19 @@ object GitHubApi {
     fun applyApprovedProposal(token: String, repo: String, proposal: ActionProposal): String {
         require(token.isNotBlank()) { "GitHub token সেটিংসে যোগ করো।" }
         require(repo.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))) { "owner/repository ফরম্যাট দাও।" }
-        require(proposal.path.isNotBlank() && !proposal.path.startsWith("/") && !proposal.path.split("/").contains("..")) {
-            "AI প্রস্তাবিত file path নিরাপদ নয়।"
+        val pathParts = proposal.path.split("/")
+        require(
+            proposal.path.isNotBlank() &&
+                !proposal.path.startsWith("/") &&
+                !pathParts.contains("..") &&
+                pathParts.none { it == ".env" || it.startsWith(".env.") } &&
+                !proposal.path.startsWith(".github/workflows/")
+        ) {
+            "AI প্রস্তাবিত file path নিরাপদ নয় বা এই app থেকে পরিবর্তনের অনুমতি নেই।"
         }
-        require(proposal.content.isNotBlank()) { "প্রস্তাবিত file content খালি।" }
+        require(proposal.content.isNotBlank() && proposal.content.length <= 180000) {
+            "প্রস্তাবিত file content খালি বা অনুমোদিত সীমার চেয়ে বড়।"
+        }
 
         val repoInfo = request(token, "GET", "/repos/$repo")
         val base = repoInfo.optString("default_branch").ifBlank { "main" }
